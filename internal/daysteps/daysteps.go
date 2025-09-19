@@ -51,27 +51,16 @@ func (ds *DaySteps) Parse(datastring string) (err error) {
 // Возвращает: отформатированную строку с данными и ошибку при вычислениях.
 func (ds DaySteps) ActionInfo() (string, error) {
 	// Дистанция
-	dist, err := spentenergy.Distance(ds.Steps, ds.Height)
-	if err != nil {
-		return "", fmt.Errorf("ошибка вычисления дистанции")
-	}
+	dist := spentenergy.Distance(ds.Steps, ds.Height)
 	if dist <= 0 {
-		return "", fmt.Errorf("некорректное значение дистанции")
+		return "", fmt.Errorf("невозможно вычислить дистанцию для активности")
 	}
 
 	// Калории
-	var calories float64
-	switch ds.TrainingType {
-	case "Бег":
-		calories, err = spentenergy.RunningSpentCalories(ds.Steps, ds.Weight, ds.Height, ds.Duration)
-	case "Ходьба":
-		calories, err = spentenergy.WalkingSpentCalories(ds.Steps, ds.Weight, ds.Height, ds.Duration)
-	default:
-		return "", fmt.Errorf("неизвестный тип тренировки")
-	}
+	calories, err := spentenergy.WalkingSpentCalories(ds.Steps, ds.Weight, ds.Height, ds.Duration)
 	if err != nil {
 		return "", fmt.Errorf("ошибка вычисления калорий")
 	}
 
-	return fmt.Sprintf("Количество шагов: %d.\nДистанция составила: %.2f км.\nВы сожгли: %.2f ккал.\n", ds.Steps, dist, calories), nil
+	return fmt.Sprintf("Количество шагов: %d.\nДистанция составила %.2f км.\nВы сожгли %.2f ккал.\n", ds.Steps, dist, calories), nil
 }

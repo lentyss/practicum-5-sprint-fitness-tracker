@@ -7,6 +7,7 @@ type DataParser interface {
 	ActionInfo() (string, error)
 }
 
+// Обрабатывает слайс строк с данными.
 func Info(dataset []string, dp DataParser) {
 	for _, data := range dataset {
 		err := dp.Parse(data)

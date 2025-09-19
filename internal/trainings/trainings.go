@@ -36,9 +36,6 @@ func (t *Training) Parse(datastring string) (err error) {
 	t.Steps = steps
 
 	// Тип тренировки
-	if data[1] != "Бег" && data[1] != "Ходьба" {
-		return fmt.Errorf("неизвестный тип тренировки")
-	}
 	t.TrainingType = data[1]
 
 	// Длительность активности
@@ -58,25 +55,20 @@ func (t *Training) Parse(datastring string) (err error) {
 // Возвращает: отформатированную строку с данными и ошибку при вычислениях.
 func (t Training) ActionInfo() (string, error) {
 	// Дистанция
-	dist, err := spentenergy.Distance(t.Steps, t.Height)
-	if err != nil {
-		return "", fmt.Errorf("ошибка вычисления дистанции")
-	}
+	dist := spentenergy.Distance(t.Steps, t.Height)
 	if dist <= 0 {
-		return "", fmt.Errorf("некорректное значение дистанции")
+		return "", fmt.Errorf("невозможно вычислить дистанцию для активности")
 	}
 
 	// Средняя скорость
-	mean_speed, err := spentenergy.MeanSpeed(t.Steps, t.Height, t.Duration)
-	if err != nil {
-		return "", fmt.Errorf("ошибка вычисления средней скорости")
-	}
+	mean_speed := spentenergy.MeanSpeed(t.Steps, t.Height, t.Duration)
 	if mean_speed <= 0 {
-		return "", fmt.Errorf("некорректное значение средней скорости")
+		return "", fmt.Errorf("невозможно вычислить среднюю скорость")
 	}
 
 	// Калории
 	var calories float64
+	var err error
 	switch t.TrainingType {
 	case "Бег":
 		calories, err = spentenergy.RunningSpentCalories(t.Steps, t.Weight, t.Height, t.Duration)
@@ -89,5 +81,5 @@ func (t Training) ActionInfo() (string, error) {
 		return "", fmt.Errorf("ошибка вычисления калорий")
 	}
 
-	return fmt.Sprintf("Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f\n", t.TrainingType, t.Duration, dist, mean_speed, calories), nil
+	return fmt.Sprintf("Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f\n", t.TrainingType, t.Duration.Hours(), dist, mean_speed, calories), nil
 }
