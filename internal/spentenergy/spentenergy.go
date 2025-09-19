@@ -13,8 +13,31 @@ const (
 	walkingCaloriesCoefficient = 0.5  // коэффициент для расчета калорий при ходьбе.
 )
 
+// Вычисляет количество потраченных калорий при прогулке.
+// Возвращает результат в ккал и ошибку при невалидности.
 func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	// TODO: реализовать функцию
+	if steps <= 0 {
+		return 0, fmt.Errorf("количество шагов должно быть положительным")
+	}
+	if weight <= 0 {
+		return 0, fmt.Errorf("вес пользователя должен быть положительным")
+	}
+	if height <= 0 {
+		return 0, fmt.Errorf("рост пользователя должен быть положительным")
+	}
+	if duration <= 0 {
+		return 0, fmt.Errorf("продолжительность должна быть положительной")
+	}
+
+	mean_speed := MeanSpeed(steps, height, duration)
+	if mean_speed == 0 {
+		return 0, fmt.Errorf("не удалось рассчитать среднюю скорость")
+	}
+
+	minutes := duration.Minutes()
+
+	calories := (weight * mean_speed * minutes) / minInH * walkingCaloriesCoefficient
+	return calories, nil
 }
 
 // Вычисляет количество потраченных калорий при беге.
