@@ -24,6 +24,9 @@ func MeanSpeed(steps int, height float64, duration time.Duration) float64 {
 	// TODO: реализовать функцию
 }
 
+// Вычисляет дистанцию с шагом и ростом пользователя.
+// Возвращает в километрах float64.
 func Distance(steps int, height float64) float64 {
-	// TODO: реализовать функцию
+	length_step := height * stepLengthCoefficient
+	return length_step * float64(steps) / mInKm
 }
