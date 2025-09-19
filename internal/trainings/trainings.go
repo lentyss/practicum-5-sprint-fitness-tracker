@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/Yandex-Practicum/tracker/internal/personaldata"
+	"github.com/Yandex-Practicum/tracker/internal/spentenergy"
 )
 
 type Training struct {
@@ -36,7 +37,7 @@ func (t *Training) Parse(datastring string) (err error) {
 
 	// Тип тренировки
 	if data[1] != "Бег" && data[1] != "Ходьба" {
-		return fmt.Errorf("неверный тип тренировки")
+		return fmt.Errorf("неизвестный тип тренировки")
 	}
 	t.TrainingType = data[1]
 
@@ -50,6 +51,40 @@ func (t *Training) Parse(datastring string) (err error) {
 	return nil
 }
 
+// Формирует строку с информцией о тренировке.
+// Возвращает: отформатированную строку с данными и ошибку при вычислениях.
 func (t Training) ActionInfo() (string, error) {
-	// TODO: реализовать функцию
+	// Дистанция
+	dist, err := spentenergy.Distance(t.Steps, t.Height)
+	if err != nil {
+		return "", fmt.Errorf("ошибка вычисления дистанции")
+	}
+	if dist <= 0 {
+		return "", fmt.Errorf("некорректное значение дистанции")
+	}
+
+	// Средняя скорость
+	mean_speed, err := spentenergy.MeanSpeed(t.Steps, t.Height, t.Duration)
+	if err != nil {
+		return "", fmt.Errorf("ошибка вычисления средней скорости")
+	}
+	if mean_speed <= 0 {
+		return "", fmt.Errorf("некорректное значение средней скорости")
+	}
+
+	// Калории
+	var calories float64
+	switch t.TrainingType {
+	case "Бег":
+		calories, err = spentenergy.RunningSpentCalories(t.Steps, t.Weight, t.Height, t.Duration)
+	case "Ходьба":
+		calories, err = spentenergy.WalkingSpentCalories(t.Steps, t.Weight, t.Height, t.Duration)
+	default:
+		return "", fmt.Errorf("неизвестный тип тренировки")
+	}
+	if err != nil {
+		return "", fmt.Errorf("ошибка вычисления калорий")
+	}
+
+	return fmt.Sprintf("Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f\n", t.TrainingType, t.Duration, dist, mean_speed, calories), nil
 }
