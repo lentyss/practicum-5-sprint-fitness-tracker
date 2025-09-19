@@ -73,5 +73,5 @@ func (ds DaySteps) ActionInfo() (string, error) {
 		return "", fmt.Errorf("ошибка вычисления калорий")
 	}
 
-	return fmt.Sprintf("Количество шагов: %d\nДистанция составила: %.2f км.\nВы сожгли: %.2f\n", ds.Steps, dist, calories), nil
+	return fmt.Sprintf("Количество шагов: %d.\nДистанция составила: %.2f км.\nВы сожгли: %.2f ккал.\n", ds.Steps, dist, calories), nil
 }
