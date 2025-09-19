@@ -1,6 +1,7 @@
 package spentenergy
 
 import (
+	"fmt"
 	"time"
 )
 
@@ -16,8 +17,31 @@ func WalkingSpentCalories(steps int, weight, height float64, duration time.Durat
 	// TODO: реализовать функцию
 }
 
+// Вычисляет количество потраченных калорий при беге.
+// Возвращает результат в ккал и ошибку при невалидности.
 func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	// TODO: реализовать функцию
+	if steps <= 0 {
+		return 0, fmt.Errorf("количество шагов должно быть положительным")
+	}
+	if weight <= 0 {
+		return 0, fmt.Errorf("вес пользователя должен быть положительным")
+	}
+	if height <= 0 {
+		return 0, fmt.Errorf("рост пользователя должен быть положительным")
+	}
+	if duration <= 0 {
+		return 0, fmt.Errorf("продолжительность должна быть положительной")
+	}
+
+	mean_speed := MeanSpeed(steps, height, duration)
+	if mean_speed == 0 {
+		return 0, fmt.Errorf("не удалось рассчитать среднюю скорость")
+	}
+
+	minutes := duration.Minutes()
+
+	calories := (weight * mean_speed * minutes) / minInH
+	return calories, nil
 }
 
 // Вычисляет среднюю скорость с шагом, ростом и временем активности.
