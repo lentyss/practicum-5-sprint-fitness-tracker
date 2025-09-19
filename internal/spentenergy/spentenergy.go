@@ -20,8 +20,19 @@ func RunningSpentCalories(steps int, weight, height float64, duration time.Durat
 	// TODO: реализовать функцию
 }
 
+// Вычисляет среднюю скорость с шагом, ростом и временем активности.
+// Возвращает в км/ч float64.
 func MeanSpeed(steps int, height float64, duration time.Duration) float64 {
-	// TODO: реализовать функцию
+	if steps <= 0 || duration <= 0 {
+		return 0
+	}
+	dist := Distance(steps, height)
+
+	hours := duration.Hours()
+	if hours == 0 {
+		return 0
+	}
+	return dist / float64(hours)
 }
 
 // Вычисляет дистанцию с шагом и ростом пользователя.
