@@ -22,7 +22,7 @@ type Training struct {
 func (t *Training) Parse(datastring string) (err error) {
 	data := strings.Split(datastring, ",")
 	if len(data) != 3 {
-		return fmt.Errorf("неверное количество параметров: ожидается 3, получено ", len(data))
+		return fmt.Errorf("неверное количество параметров: ожидается 3, получено %d", len(data))
 	}
 
 	// Количество шагов
@@ -43,8 +43,11 @@ func (t *Training) Parse(datastring string) (err error) {
 
 	// Длительность активности
 	duration, err := time.ParseDuration(data[2])
-	if err != nil || duration <= 0 {
-		return fmt.Errorf("неверное формат продолжительности активности")
+	if err != nil {
+		return fmt.Errorf("неверный формат продолжительности активности")
+	}
+	if duration <= 0 {
+		return fmt.Errorf("продолжительность активности должна быть положительной")
 	}
 	t.Duration = duration
 
